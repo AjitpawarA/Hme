@@ -1,0 +1,11 @@
+# Netlify configuration for HME's Berrysland
+
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+# SPA fallback - all routes go to index.html (React Router handles sitemap/robots)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,28 @@
+# robots.txt for HME's Berrysland
+
+User-agent: *
+Allow: /
+Allow: /customer-portal/shop
+Allow: /customer-portal/login
+Allow: /customer-portal/signup
+Allow: /terms
+Allow: /privacy
+Allow: /refund
+Allow: /shipping
+
+# Block protected areas
+Disallow: /customer-portal/cart
+Disallow: /customer-portal/orders
+Disallow: /customer-portal/profile
+Disallow: /admin-portal/dashboard
+Disallow: /delivery-portal/dashboard
+
+# Sitemap location
+Sitemap: https://hmeberrysland.com/sitemap.xml
+
+# Crawl delay (optional)
+Crawl-delay: 10
+
+# Block specific bots if needed (optional)
+# User-agent: BadBot
+# Disallow: /

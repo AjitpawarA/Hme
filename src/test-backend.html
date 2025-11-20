@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Backend Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            background: #9333ea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        button:hover { background: #7c3aed; }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Backend Connection Test</h1>
+    <p>This will test if POST requests work</p>
+    
+    <button onclick="testPOST()">🚀 Test POST Request (Create Order)</button>
+    
+    <div id="result"></div>
+
+    <script>
+        const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxIMc2fGzRhtERPfiv7EOpRCd4SjnhjFZVeH7QG3zlFFMJvkJw1S7ZJEHVVNGQ5CQ4xFg/exec';
+
+        async function testPOST() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="info">🔄 Testing POST request...</div>';
+
+            try {
+                console.log('📡 Sending POST request to:', BACKEND_URL);
+                
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'createRazorpayOrder',
+                        amount: 100,
+                        currency: 'INR',
+                        receipt: 'test_' + Date.now(),
+                        customerId: 'test123',
+                        customerName: 'Test User',
+                        customerEmail: 'test@test.com',
+                        customerMobile: '9999999999'
+                    })
+                });
+
+                console.log('📡 Response status:', response.status);
+                console.log('📡 Response headers:', response.headers);
+
+                const data = await response.json();
+                console.log('📦 Response data:', data);
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+✅ SUCCESS! POST requests work!
+
+Backend is properly configured.
+
+Order ID: ${data.order?.id || 'N/A'}
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+⚠️ POST works but Razorpay failed
+
+This means CORS is OK but Razorpay credentials might be wrong.
+
+Error: ${data.error || 'Unknown'}
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+❌ POST REQUEST FAILED
+
+Error: ${error.message}
+
+This is a CORS issue. The backend blocks POST requests from your browser.
+
+FIX: Update Google Apps Script with CORS headers.
+
+See: 📋_GOOGLE_SCRIPT_CORS_FIX.md
+
+Full error:
+${error.stack || error.toString()}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

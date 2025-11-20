@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test HME Berrysland Backend</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .header p { font-size: 1.1rem; opacity: 0.9; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .test-button {
+            background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(147, 51, 234, 0.4);
+        }
+        .test-button:active {
+            transform: translateY(0);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+        .error { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+        .info { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+        .loading { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        h2 {
+            color: #9333ea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .url-box {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍓 HME's Berrysland</h1>
+            <p>Backend Connection Test</p>
+        </div>
+
+        <div class="card">
+            <h2>📡 Backend URL</h2>
+            <div class="url-box">
+                https://script.google.com/macros/s/AKfycbz6MOq8TO8Dea_xNspZukl-aVztXCCxikiMoE_o3MQ76k2byVhEhTRee3xNIuKlRyZe/exec
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>
+                🧪 Test 1: Get Products
+                <span class="status-badge badge-pending" id="test1-badge">Not Tested</span>
+            </h2>
+            <button class="test-button" onclick="testGetProducts()">
+                🚀 Test Get Products
+            </button>
+            <div id="test1-result"></div>
+        </div>
+
+        <div class="card">
+            <h2>
+                💳 Test 2: Create Razorpay Order
+                <span class="status-badge badge-pending" id="test2-badge">Not Tested</span>
+            </h2>
+            <button class="test-button" onclick="testCreateOrder()">
+                🚀 Test Create Order
+            </button>
+            <div id="test2-result"></div>
+        </div>
+
+        <div class="card">
+            <h2>
+                ✅ Test 3: Verify Payment
+                <span class="status-badge badge-pending" id="test3-badge">Not Tested</span>
+            </h2>
+            <button class="test-button" onclick="testVerifyPayment()">
+                🚀 Test Verify Payment
+            </button>
+            <div id="test3-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbz6MOq8TO8Dea_xNspZukl-aVztXCCxikiMoE_o3MQ76k2byVhEhTRee3xNIuKlRyZe/exec';
+
+        function updateBadge(testNum, success) {
+            const badge = document.getElementById(`test${testNum}-badge`);
+            if (success) {
+                badge.textContent = '✅ Passed';
+                badge.className = 'status-badge badge-success';
+            } else {
+                badge.textContent = '❌ Failed';
+                badge.className = 'status-badge badge-error';
+            }
+        }
+
+        async function testGetProducts() {
+            const resultDiv = document.getElementById('test1-result');
+            resultDiv.innerHTML = '<div class="result loading">⏳ Testing GET request to backend...</div>';
+
+            try {
+                console.log('📡 Testing:', BACKEND_URL + '?action=getProducts');
+                
+                const response = await fetch(BACKEND_URL + '?action=getProducts');
+                const data = await response.json();
+                
+                console.log('📦 Response:', data);
+
+                if (data.success && data.products && data.products.length > 0) {
+                    updateBadge(1, true);
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+✅ SUCCESS! Backend is working perfectly!
+
+Found ${data.products.length} products:
+${data.products.map(p => `  • ${p.name} - ₹${p.price}/${p.unit}`).join('\n')}
+
+Full Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    updateBadge(1, false);
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+⚠️ Backend responded but no products found.
+
+Please run initializeSheets() in Google Apps Script.
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                updateBadge(1, false);
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+❌ FAILED: Cannot connect to backend
+
+Error: ${error.message}
+
+Common fixes:
+1. Check "Who has access" is set to "Anyone"
+2. Verify deployment is active
+3. Try redeploying the script
+4. Check URL is correct
+
+Full error:
+${error.toString()}
+                    </div>
+                `;
+            }
+        }
+
+        async function testCreateOrder() {
+            const resultDiv = document.getElementById('test2-result');
+            resultDiv.innerHTML = '<div class="result loading">⏳ Creating test Razorpay order...</div>';
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'createRazorpayOrder',
+                        amount: 100,
+                        currency: 'INR',
+                        receipt: 'test_' + Date.now(),
+                        customerId: 'TEST123',
+                        customerName: 'Test Customer',
+                        customerEmail: 'test@test.com',
+                        customerMobile: '9999999999'
+                    })
+                });
+
+                const data = await response.json();
+                console.log('📦 Razorpay Response:', data);
+
+                if (data.success && data.order) {
+                    updateBadge(2, true);
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+✅ RAZORPAY ORDER CREATED!
+
+Order ID: ${data.order.id}
+Amount: ₹${data.order.amount / 100}
+Currency: ${data.order.currency}
+Status: ${data.order.status}
+
+🎉 Razorpay integration is working perfectly!
+
+Full Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    updateBadge(2, false);
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+❌ FAILED: ${data.error || 'Unknown error'}
+
+Check:
+1. Razorpay API credentials are correct
+2. Key ID: rzp_live_Rhcl18cEsz9wEB
+3. Key Secret is correct in Google Apps Script
+4. Razorpay account is active
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                updateBadge(2, false);
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+❌ REQUEST FAILED: ${error.message}
+
+This might be a CORS issue or network problem.
+
+Error:
+${error.toString()}
+                    </div>
+                `;
+            }
+        }
+
+        async function testVerifyPayment() {
+            const resultDiv = document.getElementById('test3-result');
+            resultDiv.innerHTML = '<div class="result loading">⏳ Testing payment verification...</div>';
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'verifyRazorpayPayment',
+                        razorpay_order_id: 'order_test123',
+                        razorpay_payment_id: 'pay_test123',
+                        razorpay_signature: 'test_signature_123'
+                    })
+                });
+
+                const data = await response.json();
+                console.log('📦 Verify Response:', data);
+
+                if (data.success) {
+                    updateBadge(3, true);
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+✅ Verification endpoint is working!
+
+Verified: ${data.verified ? 'Yes' : 'No (expected for test data)'}
+Payment ID: ${data.payment_id}
+Order ID: ${data.order_id}
+
+Note: Actual verification will happen with real payment data.
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    updateBadge(3, false);
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+❌ Verification failed: ${data.error}
+
+Response:
+${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                updateBadge(3, false);
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+❌ REQUEST FAILED: ${error.message}
+
+Error:
+${error.toString()}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

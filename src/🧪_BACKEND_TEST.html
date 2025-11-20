@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Test - HME Berrysland</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #9333ea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 10px 10px 0;
+        }
+        button:hover {
+            background: #7c3aed;
+        }
+        .success { color: #10b981; font-weight: bold; }
+        .error { color: #ef4444; font-weight: bold; }
+        pre {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        .loading {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 HME Berrysland - Backend Test</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: Get Products</h2>
+        <button onclick="testGetProducts()">Test Get Products</button>
+        <div id="products-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Create Razorpay Order</h2>
+        <button onclick="testCreateOrder()">Test Create Order</button>
+        <div id="order-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: Verify Payment</h2>
+        <button onclick="testVerifyPayment()">Test Verify Payment</button>
+        <div id="verify-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Backend URL</h2>
+        <pre>https://script.google.com/macros/s/AKfycbxIMc2fGzRhtERPfiv7EOpRCd4SjnhjFZVeH7QG3zlFFMJvkJw1S7ZJEHVVNGQ5CQ4xFg/exec</pre>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxIMc2fGzRhtERPfiv7EOpRCd4SjnhjFZVeH7QG3zlFFMJvkJw1S7ZJEHVVNGQ5CQ4xFg/exec';
+
+        async function testGetProducts() {
+            const resultDiv = document.getElementById('products-result');
+            resultDiv.innerHTML = '<p class="loading">Testing...</p>';
+
+            try {
+                const response = await fetch(BACKEND_URL + '?action=getProducts');
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ SUCCESS! Backend is working!</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ FAILED: ${data.error || 'Unknown error'}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ ERROR: ${error.message}</p>
+                    <p>This usually means:</p>
+                    <ul>
+                        <li>Backend URL is wrong</li>
+                        <li>Script not deployed</li>
+                        <li>Permissions not set to "Anyone"</li>
+                    </ul>
+                `;
+            }
+        }
+
+        async function testCreateOrder() {
+            const resultDiv = document.getElementById('order-result');
+            resultDiv.innerHTML = '<p class="loading">Creating test order...</p>';
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'createRazorpayOrder',
+                        amount: 100,
+                        currency: 'INR',
+                        receipt: 'test_receipt_' + Date.now(),
+                        customerId: 'test_customer',
+                        customerName: 'Test User',
+                        customerEmail: 'test@test.com',
+                        customerMobile: '9999999999'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.order) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ SUCCESS! Razorpay order created!</p>
+                        <p>Order ID: <strong>${data.order.id}</strong></p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ FAILED: ${data.error || 'Unknown error'}</p>
+                        <p>Check:</p>
+                        <ul>
+                            <li>Razorpay key_id is correct</li>
+                            <li>Razorpay key_secret is correct</li>
+                            <li>Razorpay account is active</li>
+                        </ul>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ ERROR: ${error.message}</p>
+                `;
+            }
+        }
+
+        async function testVerifyPayment() {
+            const resultDiv = document.getElementById('verify-result');
+            resultDiv.innerHTML = '<p class="loading">Testing payment verification...</p>';
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'verifyRazorpayPayment',
+                        razorpay_order_id: 'order_test123',
+                        razorpay_payment_id: 'pay_test123',
+                        razorpay_signature: 'test_signature'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ Verification endpoint works!</p>
+                        <p>Verified: ${data.verified ? 'Yes' : 'No (expected for test data)'}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ FAILED: ${data.error || 'Unknown error'}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ ERROR: ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
